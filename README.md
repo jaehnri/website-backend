@@ -43,6 +43,22 @@ The songs that visitors add to the queue are also saved in a playlist. Create on
 
 This is optional. Without it, songs only go to the queue.
 
+### Journal
+
+The entries are in the bucket of `GCS_BUCKET_ENV`, in `journal/entries.json`. Only my Google accounts can write them.
+
+The service account of Cloud Run has to be able to write in that bucket. The role **Storage Object User** is enough.
+
+To set up the login:
+
+1. Open the [Google Auth Platform](https://console.cloud.google.com/auth/overview) and click on **Get started**. The **Audience** has to be **External**, because **Personal** only lets one account in and can't be changed later. There's nothing to publish or verify, since [the login only asks for the name and the e-mail](https://support.google.com/cloud/answer/15549945).
+2. In [Clients](https://console.cloud.google.com/auth/clients), create a client for a **Web application**, with `https://www.joaohenri.io` in **Authorized JavaScript origins**.
+3. Set these environment variables:
+   - `GOOGLE_CLIENT_ID_ENV`: the client ID. It isn't a secret.
+   - `AUTHOR_EMAILS_ENV`: the e-mails that can write, separated by commas.
+
+Everything else works without this, but nobody can write.
+
 ### Executing
 
 Set these 3 environment variables:
