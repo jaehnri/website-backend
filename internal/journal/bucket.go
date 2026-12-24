@@ -29,6 +29,9 @@ type bucket interface {
 	// write replaces a file, but only if its generation is still the given one, which
 	// is 0 for new files. Otherwise, it returns an error that isConflict recognizes.
 	write(ctx context.Context, name string, content []byte, generation int64) error
+
+	// delete removes a file. It's fine if there's no such file.
+	delete(ctx context.Context, name string) error
 }
 
 type gcsBucket struct {
@@ -70,6 +73,14 @@ func (b *gcsBucket) write(ctx context.Context, name string, content []byte, gene
 	writer := b.handle.Object(name).If(conditions).NewWriter(ctx)
 	_, err := writer.Write(content)
 	return errors.Join(err, writer.Close())
+}
+
+func (b *gcsBucket) delete(ctx context.Context, name string) error {
+	err := b.handle.Object(name).Delete(ctx)
+	if errors.Is(err, storage.ErrObjectNotExist) {
+		return nil
+	}
+	return err
 }
 
 func isConflict(err error) bool {

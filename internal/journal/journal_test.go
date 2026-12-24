@@ -48,6 +48,11 @@ func (b *fakeBucket) write(_ context.Context, name string, content []byte, gener
 	return nil
 }
 
+func (b *fakeBucket) delete(_ context.Context, name string) error {
+	delete(b.files, name)
+	return nil
+}
+
 // newTestJournal returns an empty journal. Tokens are e-mails, except for "expired".
 func newTestJournal() (*Journal, *fakeBucket) {
 	b := &fakeBucket{files: map[string]file{}}

@@ -41,6 +41,10 @@ func (s *Server) startHTTPServer() {
 	http.HandleFunc("DELETE /journal/{id}", s.journal.OnlyMe(s.journal.HandleDeleteEntry))
 	http.HandleFunc("GET /journal/pictures/{name}", s.journal.HandleGetPicture)
 	http.HandleFunc("POST /journal/pictures", s.journal.OnlyMe(s.journal.HandlePostPicture))
+	http.HandleFunc("POST /journal/drawings", s.journal.HandlePostDrawing)
+	http.HandleFunc("GET /journal/drawings", s.journal.OnlyMe(s.journal.HandleGetDrawings))
+	http.HandleFunc("POST /journal/drawings/{id}/approve", s.journal.OnlyMe(s.journal.HandleApproveDrawing))
+	http.HandleFunc("DELETE /journal/drawings/{id}", s.journal.OnlyMe(s.journal.HandleDeleteDrawing))
 	http.HandleFunc("OPTIONS /journal/", journal.HandlePreflight)
 
 	log.Fatal(http.ListenAndServe(s.httpAddress, nil))
