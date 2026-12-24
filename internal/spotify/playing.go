@@ -41,7 +41,7 @@ func NewSpotifyClient() *SpotifyClient {
 // HandleNowPlaying receives an HTTP request and returns the current playing song
 // in CurrentSong format.
 func (s *SpotifyClient) HandleNowPlaying(w http.ResponseWriter, r *http.Request) {
-	// TODO: Think about this later!
+	// Any website can read this: the data is public and there are no logins.
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 
 	playingSong, err := s.getCurrentPlayingSong()
