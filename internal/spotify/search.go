@@ -16,6 +16,10 @@ const (
 	// MaxQueryLength comes from Spotify, which rejects anything longer.
 	// See https://developer.spotify.com/documentation/web-api/reference/search.
 	MaxQueryLength = 250
+
+	// SiteOrigin is the only website that can use the search. The address has to match
+	// exactly, so the search doesn't work when the site runs on localhost.
+	SiteOrigin = "https://www.joaohenri.io"
 )
 
 // FoundSong is a song that matches a search.
@@ -29,8 +33,9 @@ type FoundSong struct {
 // HandleSearch receives an HTTP request such as /search?q=slowdive and returns up
 // to 5 songs in FoundSong format.
 func (s *SpotifyClient) HandleSearch(w http.ResponseWriter, r *http.Request) {
-	// Any website can read this: the data is public and there are no logins.
-	w.Header().Set("Access-Control-Allow-Origin", "*")
+	// Only my site can read this, since Spotify's API isn't meant to be open to everyone.
+	// See https://developer.spotify.com/terms. CORS stops other websites, but not scripts.
+	w.Header().Set("Access-Control-Allow-Origin", SiteOrigin)
 
 	query := strings.TrimSpace(r.URL.Query().Get("q"))
 	if query == "" || utf8.RuneCountInString(query) > MaxQueryLength {
