@@ -24,6 +24,8 @@ type SpotifyClient struct {
 
 	// picks has the songs that visitors added to the queue, and when they did it.
 	picks sync.Map
+
+	topArtists topArtists
 }
 
 type CurrentSong struct {
