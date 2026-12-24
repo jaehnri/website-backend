@@ -28,7 +28,7 @@ func (f fakeSpotify) RoundTrip(req *http.Request) (*http.Response, error) {
 
 func TestHandleNowPlaying(t *testing.T) {
 	token := answer{200, `{"access_token":"token","expires_in":3600}`}
-	lastPlayed := answer{200, `{"items":[{"track":{"name":"Old","artists":[{"name":"Someone"}],"duration_ms":9}}]}`}
+	lastPlayed := answer{200, `{"items":[{"track":{"name":"Old","artists":[{"name":"Someone"}],"duration_ms":9,"external_urls":{"spotify":"https://open.spotify.com/track/old"}}}]}`}
 
 	tests := map[string]struct {
 		spotify    fakeSpotify
@@ -36,16 +36,16 @@ func TestHandleNowPlaying(t *testing.T) {
 		wantBody   string
 	}{
 		"song is playing": {
-			fakeSpotify{TokenEndpoint: token, CurrentlyPlayingEndpoint: {200, `{"is_playing":true,"progress_ms":1,"item":{"name":"New","artists":[{"name":"Someone"}],"duration_ms":9}}`}},
-			200, `{"is_playing":true,"progress_ms":1,"song_duration_ms":9,"song":"New","artist":"Someone"}`,
+			fakeSpotify{TokenEndpoint: token, CurrentlyPlayingEndpoint: {200, `{"is_playing":true,"progress_ms":1,"item":{"name":"New","artists":[{"name":"Someone"}],"duration_ms":9,"external_urls":{"spotify":"https://open.spotify.com/track/new"}}}`}},
+			200, `{"is_playing":true,"progress_ms":1,"song_duration_ms":9,"song":"New","artist":"Someone","url":"https://open.spotify.com/track/new"}`,
 		},
 		"nothing is playing": {
 			fakeSpotify{TokenEndpoint: token, CurrentlyPlayingEndpoint: {204, ""}, LastPlayedSongEndpoint: lastPlayed},
-			200, `{"is_playing":false,"progress_ms":9,"song_duration_ms":9,"song":"Old","artist":"Someone"}`,
+			200, `{"is_playing":false,"progress_ms":9,"song_duration_ms":9,"song":"Old","artist":"Someone","url":"https://open.spotify.com/track/old"}`,
 		},
 		"ad is playing": {
 			fakeSpotify{TokenEndpoint: token, CurrentlyPlayingEndpoint: {200, `{"is_playing":true,"item":null}`}, LastPlayedSongEndpoint: lastPlayed},
-			200, `{"is_playing":false,"progress_ms":9,"song_duration_ms":9,"song":"Old","artist":"Someone"}`,
+			200, `{"is_playing":false,"progress_ms":9,"song_duration_ms":9,"song":"Old","artist":"Someone","url":"https://open.spotify.com/track/old"}`,
 		},
 		"nothing was ever played": {
 			fakeSpotify{TokenEndpoint: token, CurrentlyPlayingEndpoint: {204, ""}, LastPlayedSongEndpoint: {200, `{"items":[]}`}},

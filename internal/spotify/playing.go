@@ -29,6 +29,7 @@ type CurrentSong struct {
 
 	Song   string `json:"song"`
 	Artist string `json:"artist"`
+	URL    string `json:"url,omitempty"`
 }
 
 func NewSpotifyClient() *SpotifyClient {
@@ -210,6 +211,7 @@ func convertCurrentPlayingResponse(apiResponse *spotifyapi.CurrentPlayingRespons
 		// Too many artists make it ugly. The first one is enough.
 		// Plus, feats often include other artists in the name anyway.
 		Artist: apiResponse.Item.Artists[0].Name,
+		URL:    apiResponse.Item.ExternalURLs.Spotify,
 	}
 }
 
@@ -225,5 +227,6 @@ func convertLastPlayedToResponse(apiResponse *spotifyapi.LastPlayedResponse) *Cu
 		// Too many artists make it ugly. The first one is enough.
 		// Plus, feats often include other artists in the name anyway.
 		Artist: apiResponse.Items[0].Track.Artists[0].Name,
+		URL:    apiResponse.Items[0].Track.ExternalURLs.Spotify,
 	}
 }
