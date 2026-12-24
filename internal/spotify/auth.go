@@ -27,6 +27,9 @@ const (
 	RefreshTokenEnv = "REFRESH_TOKEN_ENV"
 
 	TokenEndpoint = "https://accounts.spotify.com/api/token"
+
+	// InvalidGrantError means that the refresh token expired or was revoked.
+	InvalidGrantError = "invalid_grant"
 )
 
 var (
@@ -185,7 +188,8 @@ func parseRefreshTokenResponse(resp *http.Response) (*spotifyapi.RefreshTokenRes
 	}
 
 	if err = checkStatus(resp, bodyBytes); err != nil {
-		if strings.Contains(string(bodyBytes), "invalid_grant") {
+		var tokenError spotifyapi.TokenErrorResponse
+		if json.Unmarshal(bodyBytes, &tokenError) == nil && tokenError.Error == InvalidGrantError {
 			log.Println("refresh token expired or was revoked, see the README to get a new one")
 		}
 		return nil, err
