@@ -3,6 +3,7 @@ package spotify
 import (
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -26,6 +27,9 @@ const (
 	RefreshTokenEnv = "REFRESH_TOKEN_ENV"
 
 	TokenEndpoint = "https://accounts.spotify.com/api/token"
+
+	// InvalidGrantError means that the refresh token expired or was revoked.
+	InvalidGrantError = "invalid_grant"
 )
 
 var (
@@ -40,7 +44,9 @@ type AuthProvider struct {
 	clientID     string
 	clientSecret string
 
-	// refreshToken is an "infinite-lived" token used to generate new accessTokens.
+	// refreshToken is used to generate new accessTokens. Spotify expires it
+	// 6 months after authorization.
+	// See https://developer.spotify.com/personal/documentation/web-api/concepts/refresh-tokens#refresh-token-lifetime.
 	refreshToken string
 
 	// accessToken is used in all Spotify API requests.
@@ -111,7 +117,7 @@ func (a *AuthProvider) GetAccessToken() (string, error) {
 	return a.accessToken, nil
 }
 
-// refreshAccessToken uses the "infinite-lived" refresh token to get a new access token.
+// refreshAccessToken uses the refresh token to get a new access token.
 // This method is thread-safe
 func (a *AuthProvider) refreshAccessToken() error {
 	a.lock.Lock()
@@ -181,6 +187,14 @@ func parseRefreshTokenResponse(resp *http.Response) (*spotifyapi.RefreshTokenRes
 		return nil, err
 	}
 
+	if err = checkStatus(resp, bodyBytes); err != nil {
+		var tokenError spotifyapi.TokenErrorResponse
+		if json.Unmarshal(bodyBytes, &tokenError) == nil && tokenError.Error == InvalidGrantError {
+			log.Println("refresh token expired or was revoked, see the README to get a new one")
+		}
+		return nil, err
+	}
+
 	var refreshTokenResponse spotifyapi.RefreshTokenResponse
 	err = json.Unmarshal(bodyBytes, &refreshTokenResponse)
 	if err != nil {
@@ -189,4 +203,14 @@ func parseRefreshTokenResponse(resp *http.Response) (*spotifyapi.RefreshTokenRes
 	}
 
 	return &refreshTokenResponse, nil
+}
+
+// checkStatus fails if Spotify didn't answer with a 200. Error bodies are JSON too,
+// so without this check they would be unmarshaled into an empty token or song.
+func checkStatus(resp *http.Response, body []byte) error {
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("spotify returned %s: %s", resp.Status, body)
+	}
+
+	return nil
 }

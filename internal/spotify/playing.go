@@ -2,6 +2,7 @@ package spotify
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"log"
 	"net/http"
@@ -40,14 +41,15 @@ func NewSpotifyClient() *SpotifyClient {
 // HandleNowPlaying receives an HTTP request and returns the current playing song
 // in CurrentSong format.
 func (s *SpotifyClient) HandleNowPlaying(w http.ResponseWriter, r *http.Request) {
+	// TODO: Think about this later!
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+
 	playingSong, err := s.getCurrentPlayingSong()
 	if err != nil {
 		http.Error(w, "failed to fetch current playing song", http.StatusInternalServerError)
 		return
 	}
 
-	// TODO: Think about this later!
-	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Content-Type", "application/json")
 	encoder := json.NewEncoder(w)
 	err = encoder.Encode(playingSong)
@@ -80,6 +82,11 @@ func (s *SpotifyClient) getCurrentPlayingSong() (*CurrentSong, error) {
 		return nil, err
 	}
 
+	// Ads and podcasts don't come with a track, so get the last played song as well.
+	if len(currentPlayingResponse.Item.Artists) == 0 {
+		return s.getLastPlayedSong()
+	}
+
 	return convertCurrentPlayingResponse(currentPlayingResponse), nil
 }
 
@@ -97,6 +104,12 @@ func (s *SpotifyClient) getLastPlayedSong() (*CurrentSong, error) {
 
 	lastPlayedResponse, err := parseLastPlayedSongResponse(resp)
 	if err != nil {
+		return nil, err
+	}
+
+	if len(lastPlayedResponse.Items) == 0 || len(lastPlayedResponse.Items[0].Track.Artists) == 0 {
+		err = errors.New("spotify returned no recently played song")
+		log.Println(err)
 		return nil, err
 	}
 
@@ -148,6 +161,11 @@ func parseCurrentPlayingSongResponse(resp *http.Response) (*spotifyapi.CurrentPl
 		return nil, err
 	}
 
+	if err = checkStatus(resp, bodyBytes); err != nil {
+		log.Println("failed to get current playing song:", err)
+		return nil, err
+	}
+
 	var currentPlayingResponse spotifyapi.CurrentPlayingResponse
 	err = json.Unmarshal(bodyBytes, &currentPlayingResponse)
 	if err != nil {
@@ -162,6 +180,11 @@ func parseLastPlayedSongResponse(resp *http.Response) (*spotifyapi.LastPlayedRes
 	bodyBytes, err := io.ReadAll(resp.Body)
 	if err != nil {
 		log.Println("failed to read last played song response body:", err)
+		return nil, err
+	}
+
+	if err = checkStatus(resp, bodyBytes); err != nil {
+		log.Println("failed to get last played song:", err)
 		return nil, err
 	}
 
