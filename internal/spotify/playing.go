@@ -8,6 +8,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"sync"
 
 	spotifyapi "github.com/jaehnri/website-backend/pkg/spotify"
 	_ "github.com/joho/godotenv/autoload"
@@ -20,10 +21,16 @@ const (
 
 type SpotifyClient struct {
 	httpClient *http.Client
+
+	// picks has the songs that visitors added to the queue, and when they did it.
+	picks sync.Map
 }
 
 type CurrentSong struct {
 	IsPlaying bool `json:"is_playing"`
+
+	// PickedByVisitor is best effort, since picks can be forgotten. See pickedByVisitor.
+	PickedByVisitor bool `json:"picked_by_visitor,omitempty"`
 
 	ProgressMs int `json:"progress_ms"`
 	DurationMs int `json:"song_duration_ms"`
@@ -89,7 +96,9 @@ func (s *SpotifyClient) getCurrentPlayingSong() (*CurrentSong, error) {
 		return s.getLastPlayedSong()
 	}
 
-	return convertCurrentPlayingResponse(currentPlayingResponse), nil
+	song := convertCurrentPlayingResponse(currentPlayingResponse)
+	song.PickedByVisitor = s.pickedByVisitor(currentPlayingResponse.Item.ID)
+	return song, nil
 }
 
 func (s *SpotifyClient) getLastPlayedSong() (*CurrentSong, error) {

@@ -29,6 +29,8 @@ func (s *Server) startHTTPServer() {
 	log.Println("starting HTTP server")
 
 	http.HandleFunc("/now-playing", s.spotifyClient.HandleNowPlaying)
+	http.HandleFunc("/search", s.spotifyClient.HandleSearch)
+	http.HandleFunc("/queue", s.spotifyClient.HandleQueue)
 	http.HandleFunc("/ideas", s.ideasClient.HandleIdeas)
 
 	log.Fatal(http.ListenAndServe(s.httpAddress, nil))

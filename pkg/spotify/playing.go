@@ -10,6 +10,8 @@ type CurrentPlayingResponse struct {
 
 // Item represents the currently playing track.
 type Item struct {
+	ID string `json:"id"`
+
 	DurationMs int      `json:"duration_ms"`
 	SongName   string   `json:"name"`
 	Artists    []Artist `json:"artists"`

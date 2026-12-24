@@ -32,7 +32,8 @@ const (
 	redirectURI = "http://" + address + "/callback"
 
 	authorizeEndpoint = "https://accounts.spotify.com/authorize"
-	scopes            = "user-read-currently-playing user-read-recently-played"
+	scopes            = "user-read-currently-playing user-read-recently-played " +
+		"user-modify-playback-state playlist-modify-public playlist-modify-private"
 )
 
 func main() {
