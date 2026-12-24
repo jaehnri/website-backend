@@ -27,7 +27,9 @@ type SpotifyClient struct {
 }
 
 type CurrentSong struct {
-	IsPlaying       bool `json:"is_playing"`
+	IsPlaying bool `json:"is_playing"`
+
+	// PickedByVisitor is best effort, since picks can be forgotten. See pickedByVisitor.
 	PickedByVisitor bool `json:"picked_by_visitor,omitempty"`
 
 	ProgressMs int `json:"progress_ms"`

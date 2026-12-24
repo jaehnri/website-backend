@@ -92,8 +92,19 @@ func (s *SpotifyClient) saveToPlaylist(id string) error {
 	return s.call("POST", PlaylistsEndpoint+playlistID+"/items", nil, body, nil)
 }
 
-// pickedByVisitor tells if a song came from a visitor. This is kept in memory only,
-// so it's forgotten when the instance stops.
+// pickedByVisitor tells if a song came from a visitor.
+//
+// This is best effort. Picks are only kept in memory, and Cloud Run stops an instance
+// at most 15 minutes after its last request, with no guaranteed minimum. So a pick is:
+//   - Usually remembered if the song comes on soon, or while someone has the site
+//     open, since the page sends a request every 30 seconds.
+//   - Forgotten if nobody visits for 15 minutes, after a deploy, or if Cloud Run
+//     replaces the instance.
+//
+// When a pick is forgotten, the site just says "Now playing:". It doesn't affect the
+// queue or the playlist.
+//
+// See https://docs.cloud.google.com/run/docs/container-contract#instance-shutdown.
 func (s *SpotifyClient) pickedByVisitor(id string) bool {
 	pickedAt, ok := s.picks.Load(id)
 	return ok && time.Since(pickedAt.(time.Time)) < PickLifetime
