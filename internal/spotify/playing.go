@@ -1,8 +1,10 @@
 package spotify
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -17,8 +19,7 @@ const (
 )
 
 type SpotifyClient struct {
-	authProvider *AuthProvider
-	httpClient   http.Client
+	httpClient *http.Client
 }
 
 type CurrentSong struct {
@@ -33,8 +34,7 @@ type CurrentSong struct {
 
 func NewSpotifyClient() *SpotifyClient {
 	return &SpotifyClient{
-		authProvider: NewAuthProvider(),
-		httpClient:   http.Client{},
+		httpClient: newAuthenticatedClient(context.Background()),
 	}
 }
 
@@ -67,6 +67,7 @@ func (s *SpotifyClient) getCurrentPlayingSong() (*CurrentSong, error) {
 
 	resp, err := s.httpClient.Do(req)
 	if err != nil {
+		logRequestError(err)
 		return nil, err
 	}
 	defer resp.Body.Close()
@@ -98,6 +99,7 @@ func (s *SpotifyClient) getLastPlayedSong() (*CurrentSong, error) {
 
 	resp, err := s.httpClient.Do(req)
 	if err != nil {
+		logRequestError(err)
 		return nil, err
 	}
 	defer resp.Body.Close()
@@ -123,13 +125,6 @@ func (s *SpotifyClient) buildCurrentPlayingSongRequest() (*http.Request, error) 
 		return nil, err
 	}
 
-	accessToken, err := s.authProvider.GetAccessToken()
-	if err != nil {
-		log.Println("failed to fetch access token:", err)
-		return nil, err
-	}
-
-	req.Header.Set("Authorization", "Bearer "+accessToken)
 	return req, nil
 }
 
@@ -140,17 +135,10 @@ func (s *SpotifyClient) buildLastPlayedSongRequest() (*http.Request, error) {
 		return nil, err
 	}
 
-	accessToken, err := s.authProvider.GetAccessToken()
-	if err != nil {
-		log.Println("failed to fetch access token:", err)
-		return nil, err
-	}
-
 	q := req.URL.Query()
 	q.Add("limit", "1")
 	req.URL.RawQuery = q.Encode()
 
-	req.Header.Set("Authorization", "Bearer "+accessToken)
 	return req, nil
 }
 
@@ -196,6 +184,16 @@ func parseLastPlayedSongResponse(resp *http.Response) (*spotifyapi.LastPlayedRes
 	}
 
 	return &lastPlayedResponse, nil
+}
+
+// checkStatus fails if Spotify didn't answer with a 200. Error bodies are JSON too,
+// so without this check they would be unmarshaled into an empty song.
+func checkStatus(resp *http.Response, body []byte) error {
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("spotify returned %s: %s", resp.Status, body)
+	}
+
+	return nil
 }
 
 func convertCurrentPlayingResponse(apiResponse *spotifyapi.CurrentPlayingResponse) *CurrentSong {

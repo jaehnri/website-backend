@@ -1,11 +1,14 @@
 package spotify
 
 import (
+	"context"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"golang.org/x/oauth2"
 )
 
 type answer struct {
@@ -61,10 +64,14 @@ func TestHandleNowPlaying(t *testing.T) {
 		},
 	}
 
+	for _, name := range []string{ClientIDEnv, ClientSecretEnv, RefreshTokenEnv} {
+		t.Setenv(name, "test")
+	}
+
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {
-			httpClient := http.Client{Transport: tt.spotify}
-			client := &SpotifyClient{authProvider: &AuthProvider{httpClient: httpClient}, httpClient: httpClient}
+			ctx := context.WithValue(context.Background(), oauth2.HTTPClient, &http.Client{Transport: tt.spotify})
+			client := &SpotifyClient{httpClient: newAuthenticatedClient(ctx)}
 
 			recorder := httptest.NewRecorder()
 			client.HandleNowPlaying(recorder, httptest.NewRequest("GET", "/now-playing", nil))
