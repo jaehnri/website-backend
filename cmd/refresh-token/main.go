@@ -33,7 +33,8 @@ const (
 
 	authorizeEndpoint = "https://accounts.spotify.com/authorize"
 	scopes            = "user-read-currently-playing user-read-recently-played " +
-		"user-modify-playback-state playlist-modify-public playlist-modify-private"
+		"user-modify-playback-state playlist-modify-public playlist-modify-private " +
+		"user-top-read"
 )
 
 func main() {

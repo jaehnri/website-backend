@@ -29,7 +29,7 @@ Without Go, a browser and `curl` are enough:
 
 1. Put the client ID at the end of this URL, open it and approve. The page that opens has a code in its address, after `code=`.
    ```
-   https://accounts.spotify.com/authorize?response_type=code&redirect_uri=https%3A%2F%2Fwww.joaohenri.io%2F&scope=user-read-currently-playing%20user-read-recently-played%20user-modify-playback-state%20playlist-modify-public%20playlist-modify-private&client_id=
+   https://accounts.spotify.com/authorize?response_type=code&redirect_uri=https%3A%2F%2Fwww.joaohenri.io%2F&scope=user-read-currently-playing%20user-read-recently-played%20user-modify-playback-state%20playlist-modify-public%20playlist-modify-private%20user-top-read&client_id=
    ```
 2. Trade the code for a token right away, since it expires quickly. `curl` asks for the client secret.
    ```bash
