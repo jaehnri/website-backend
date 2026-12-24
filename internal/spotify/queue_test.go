@@ -199,8 +199,8 @@ func TestHandleSearch(t *testing.T) {
 			if !slices.Equal(spotify.calls, tt.wantCalls) {
 				t.Errorf("got calls %q, want %q", spotify.calls, tt.wantCalls)
 			}
-			if response.Header().Get("Access-Control-Allow-Origin") != "*" {
-				t.Error("missing CORS header")
+			if origin := response.Header().Get("Access-Control-Allow-Origin"); origin != SiteOrigin {
+				t.Errorf("%q can read this, want only my site", origin)
 			}
 		})
 	}
