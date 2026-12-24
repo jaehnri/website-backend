@@ -13,6 +13,13 @@ type Item struct {
 	DurationMs int      `json:"duration_ms"`
 	SongName   string   `json:"name"`
 	Artists    []Artist `json:"artists"`
+
+	ExternalURLs ExternalURLs `json:"external_urls"`
+}
+
+// ExternalURLs has the link that opens a song on Spotify.
+type ExternalURLs struct {
+	Spotify string `json:"spotify"`
 }
 
 // Artist of a given Item.
@@ -36,4 +43,6 @@ type Track struct {
 	Name       string   `json:"name"`
 	Artists    []Artist `json:"artists"`
 	DurationMs int      `json:"duration_ms"`
+
+	ExternalURLs ExternalURLs `json:"external_urls"`
 }
