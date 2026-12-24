@@ -48,7 +48,7 @@ func (s *IdeasClient) HandleGetIdeas(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// TODO: Think about this later!
+	// Any website can read this: the data is public and there are no logins.
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Content-Type", "application/json")
 	encoder := json.NewEncoder(w)
@@ -93,7 +93,7 @@ func (s *IdeasClient) HandlePostIdeas(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// TODO: Think about this later!
+	// Any website can read the new idea, which is public too. CORS doesn't limit who can post.
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Content-Type", "application/json")
 	encoder := json.NewEncoder(w)
