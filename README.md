@@ -45,7 +45,7 @@ This is optional. Without it, songs only go to the queue.
 
 ### Journal
 
-The entries are in the bucket of `GCS_BUCKET_ENV`, in `journal/entries.json`. Only my Google accounts can write them.
+The entries are in the bucket of `GCS_BUCKET_ENV`, in `journal/entries.json`, and their pictures are in `journal/pictures/`. Only my Google accounts can write them.
 
 The service account of Cloud Run has to be able to write in that bucket. The role **Storage Object User** is enough.
 
