@@ -43,6 +43,7 @@ type AuthProvider struct {
 
 	// refreshToken is used to generate new accessTokens. Spotify expires it
 	// 6 months after authorization.
+	// See https://developer.spotify.com/personal/documentation/web-api/concepts/refresh-tokens#refresh-token-lifetime.
 	refreshToken string
 
 	// accessToken is used in all Spotify API requests.
