@@ -3,10 +3,8 @@ package journal
 import (
 	"context"
 	"errors"
-	"log"
 	"net/http"
 	"os"
-	"slices"
 	"strings"
 
 	"google.golang.org/api/idtoken"
@@ -20,9 +18,7 @@ const (
 	AuthorEmailsEnv = "AUTHOR_EMAILS_ENV"
 )
 
-// login recognizes me by my Google account. There are no sessions, because Cloud Run
-// can forget them at any time. Instead, the writing page sends the token that it got
-// from Google with every request. Tokens last for 1 hour.
+// login recognizes me by my Google account.
 type login struct {
 	clientID string
 	emails   []string
@@ -63,28 +59,6 @@ func (l *login) getEmail(ctx context.Context, token string) (string, error) {
 	return email, nil
 }
 
-// OnlyMe refuses requests that don't come from my Google accounts.
-func (j *Journal) OnlyMe(handler http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		// Any website can try, but only the writing page has the token.
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-
-		email, err := j.login.getEmail(r.Context(), strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
-		if err != nil {
-			log.Println("refused a login:", err)
-			http.Error(w, "log in first", http.StatusUnauthorized)
-			return
-		}
-		if !slices.Contains(j.login.emails, email) {
-			log.Println("refused a login: the e-mail isn't in", AuthorEmailsEnv)
-			http.Error(w, "only the author can do this", http.StatusForbidden)
-			return
-		}
-
-		handler(w, r)
-	}
-}
-
 // HandleGetLogin returns what the writing page needs to show Google's button.
 func (j *Journal) HandleGetLogin(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
@@ -97,7 +71,7 @@ func (j *Journal) HandleGetLogin(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, map[string]string{"client_id": j.login.clientID})
 }
 
-// HandleGetAuthor tells the writing page whether the account that logged in can write.
+// HandleGetAuthor tells the writing page whether I'm still logged in.
 func (j *Journal) HandleGetAuthor(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
