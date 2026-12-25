@@ -7,21 +7,21 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/jaehnri/website-backend/internal/ideas"
+	"github.com/jaehnri/website-backend/internal/journal"
 	"github.com/jaehnri/website-backend/internal/spotify"
 )
 
 type Server struct {
 	httpAddress   string
 	spotifyClient *spotify.SpotifyClient
-	ideasClient   *ideas.IdeasClient
+	journal       *journal.Journal
 }
 
 func NewServer(httpAddress string) *Server {
 	return &Server{
 		httpAddress:   httpAddress,
 		spotifyClient: spotify.NewSpotifyClient(),
-		ideasClient:   ideas.NewIdeasClient(),
+		journal:       journal.NewJournal(),
 	}
 }
 
@@ -32,7 +32,13 @@ func (s *Server) startHTTPServer() {
 	http.HandleFunc("/search", s.spotifyClient.HandleSearch)
 	http.HandleFunc("/queue", s.spotifyClient.HandleQueue)
 	http.HandleFunc("/top-artists", s.spotifyClient.HandleTopArtists)
-	http.HandleFunc("/ideas", s.ideasClient.HandleIdeas)
+
+	http.HandleFunc("GET /journal", s.journal.HandleGetEntries)
+	http.HandleFunc("GET /journal/login", s.journal.HandleGetLogin)
+	http.HandleFunc("GET /journal/author", s.journal.OnlyMe(s.journal.HandleGetAuthor))
+	http.HandleFunc("PUT /journal/{id}", s.journal.OnlyMe(s.journal.HandlePutEntry))
+	http.HandleFunc("DELETE /journal/{id}", s.journal.OnlyMe(s.journal.HandleDeleteEntry))
+	http.HandleFunc("OPTIONS /journal/", journal.HandlePreflight)
 
 	log.Fatal(http.ListenAndServe(s.httpAddress, nil))
 }
