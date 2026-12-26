@@ -45,8 +45,8 @@ func TestDrawingEmails(t *testing.T) {
 
 	drawings := getDrawings(t, j)
 	for i, want := range []struct{ subject, from, message string }{
-		{"Ana drew this for you!!", "from Ana :)", "a cat &lt;script&gt;hi&lt;/script&gt;"},
-		{"someone drew this for you!!", "from a friend :)", ""},
+		{"Ana drew this for you!!", "<p>from Ana</p>", "a cat &lt;script&gt;hi&lt;/script&gt;"},
+		{"someone drew this for you!!", "<p>from a friend</p>", ""},
 	} {
 		got := emails[i]
 		if got.To != "me@gmail.com" || got.Subject != want.subject {
