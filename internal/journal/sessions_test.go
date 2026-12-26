@@ -99,9 +99,9 @@ func TestOnlyMe(t *testing.T) {
 
 func TestSessions(t *testing.T) {
 	j, b := newTestJournal()
-	author := j.OnlyMe(j.HandleGetAuthor)
+	page := j.OnlyMe(func(http.ResponseWriter, *http.Request) {})
 
-	if w := sendWithToken(t, author, "anything"); w.Code != 401 {
+	if w := sendWithToken(t, page, "anything"); w.Code != 401 {
 		t.Errorf("before the first login: got status %d, want 401", w.Code)
 	}
 
@@ -117,8 +117,8 @@ func TestSessions(t *testing.T) {
 	// Logging in on the phone doesn't log me out of the computer.
 	computer, phone := logIn(), logIn()
 	for _, token := range []string{computer, phone} {
-		if w := sendWithToken(t, author, token); w.Code != 204 {
-			t.Errorf("got status %d, want 204", w.Code)
+		if w := sendWithToken(t, page, token); w.Code != 200 {
+			t.Errorf("got status %d, want 200", w.Code)
 		}
 		if strings.Contains(b.files[SessionsFile].content, token) {
 			t.Error("the token is in the bucket")
@@ -147,7 +147,8 @@ func TestOnlyMeWithoutBucket(t *testing.T) {
 	j, _ := newTestJournal()
 	j.bucket = brokenBucket{}
 
-	if w := sendWithToken(t, j.OnlyMe(j.HandleGetAuthor), "my-token"); w.Code != 500 {
+	page := j.OnlyMe(func(http.ResponseWriter, *http.Request) {})
+	if w := sendWithToken(t, page, "my-token"); w.Code != 500 {
 		t.Errorf("got status %d, want 500", w.Code)
 	}
 }

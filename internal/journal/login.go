@@ -71,11 +71,6 @@ func (j *Journal) HandleGetLogin(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, map[string]string{"client_id": j.login.clientID})
 }
 
-// HandleGetAuthor tells the writing page whether I'm still logged in.
-func (j *Journal) HandleGetAuthor(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(http.StatusNoContent)
-}
-
 // HandlePreflight answers what browsers ask before sending a token to another website.
 // See https://developer.mozilla.org/en-US/docs/Glossary/Preflight_request.
 func HandlePreflight(w http.ResponseWriter, r *http.Request) {
