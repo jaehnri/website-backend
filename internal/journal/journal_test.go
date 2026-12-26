@@ -69,6 +69,7 @@ func newTestJournal() (*Journal, *fakeBucket) {
 				return &idtoken.Payload{Claims: map[string]any{"email": email, "email_verified": !unverified}}, nil
 			},
 		},
+		email: &email{},
 	}, b
 }
 
