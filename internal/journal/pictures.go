@@ -54,8 +54,13 @@ func (j *Journal) HandlePostPicture(w http.ResponseWriter, r *http.Request) {
 // savePicture returns a name that ends with the size, as in <random>-800x600.jpeg. This
 // way, the page can leave the right space for a picture before it loads.
 func (j *Journal) savePicture(ctx context.Context, content []byte, config image.Config, format string) (string, error) {
-	name := fmt.Sprintf("%s-%dx%d.%s", strings.ToLower(rand.Text()), config.Width, config.Height, format)
+	name := fmt.Sprintf("%s-%dx%d.%s", newID(), config.Width, config.Height, format)
 	return name, j.bucket.write(ctx, PicturesFolder+name, content, 0)
+}
+
+// newID returns something that nobody can guess.
+func newID() string {
+	return strings.ToLower(rand.Text())
 }
 
 func (j *Journal) HandleGetPicture(w http.ResponseWriter, r *http.Request) {

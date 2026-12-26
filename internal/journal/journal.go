@@ -28,6 +28,11 @@ type Entry struct {
 
 	Title string `json:"title,omitempty"`
 	Text  string `json:"text"`
+
+	// Drawing is the picture that a visitor drew. In this case, Text is their message and
+	// Name is who they are. Both are optional.
+	Drawing string `json:"drawing,omitempty"`
+	Name    string `json:"name,omitempty"`
 }
 
 type Journal struct {
@@ -68,8 +73,8 @@ func (j *Journal) HandlePutEntry(w http.ResponseWriter, r *http.Request) {
 	}
 
 	entry.ID = r.PathValue("id")
-	if !isDate(entry.Date) || strings.TrimSpace(entry.Text) == "" {
-		http.Error(w, "an entry needs a date and a text", http.StatusBadRequest)
+	if !isDate(entry.Date) || strings.TrimSpace(entry.Text) == "" && entry.Drawing == "" {
+		http.Error(w, "an entry needs a date and a text or a drawing", http.StatusBadRequest)
 		return
 	}
 
