@@ -36,7 +36,6 @@ func (s *Server) startHTTPServer() {
 	http.HandleFunc("GET /journal", s.journal.HandleGetEntries)
 	http.HandleFunc("GET /journal/login", s.journal.HandleGetLogin)
 	http.HandleFunc("POST /journal/login", s.journal.HandlePostLogin)
-	http.HandleFunc("GET /journal/author", s.journal.OnlyMe(s.journal.HandleGetAuthor))
 	http.HandleFunc("PUT /journal/{id}", s.journal.OnlyMe(s.journal.HandlePutEntry))
 	http.HandleFunc("DELETE /journal/{id}", s.journal.OnlyMe(s.journal.HandleDeleteEntry))
 	http.HandleFunc("GET /journal/pictures/{name}", s.journal.HandleGetPicture)
