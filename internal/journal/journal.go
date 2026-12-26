@@ -38,12 +38,14 @@ type Entry struct {
 type Journal struct {
 	bucket bucket
 	login  *login
+	email  *email
 }
 
 func NewJournal() *Journal {
 	return &Journal{
 		bucket: newGCSBucket(),
 		login:  newLogin(),
+		email:  newEmail(),
 	}
 }
 

@@ -61,6 +61,16 @@ To set up the login:
 
 Everything else works without this, but nobody can write.
 
+### E-mails
+
+Each drawing can also arrive in my e-mail, with a button that puts it in the journal. This is optional:
+
+1. Create an account on [Resend](https://resend.com) with the e-mail that should get the drawings. It's free for [up to 100 e-mails per day](https://resend.com/pricing).
+2. In [API keys](https://resend.com/api-keys), create one with **Sending access**, so that it can't do anything else.
+3. Set these environment variables:
+   - `RESEND_KEY_ENV`: the API key.
+   - `EMAIL_ENV`: the e-mail of the account. Resend [doesn't send to any other](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain) without a domain.
+
 ### Executing
 
 Set these 3 environment variables:
