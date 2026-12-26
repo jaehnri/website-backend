@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"cloud.google.com/go/storage"
+	"github.com/jaehnri/website-backend/internal/email"
 	"google.golang.org/api/googleapi"
 	"google.golang.org/api/idtoken"
 )
@@ -69,7 +70,7 @@ func newTestJournal() (*Journal, *fakeBucket) {
 				return &idtoken.Payload{Claims: map[string]any{"email": email, "email_verified": !unverified}}, nil
 			},
 		},
-		email: &email{},
+		email: &email.Sender{},
 	}, b
 }
 

@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"sync"
 
+	"github.com/jaehnri/website-backend/internal/email"
 	spotifyapi "github.com/jaehnri/website-backend/pkg/spotify"
 	_ "github.com/joho/godotenv/autoload"
 )
@@ -26,6 +27,8 @@ type SpotifyClient struct {
 	picks sync.Map
 
 	topArtists topArtists
+
+	email *email.Sender
 }
 
 type CurrentSong struct {
@@ -45,6 +48,7 @@ type CurrentSong struct {
 func NewSpotifyClient() *SpotifyClient {
 	return &SpotifyClient{
 		httpClient: newAuthenticatedClient(context.Background()),
+		email:      email.NewSender(),
 	}
 }
 
