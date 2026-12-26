@@ -63,7 +63,7 @@ Everything else works without this, but nobody can write.
 
 ### E-mails
 
-Each drawing can also arrive in my e-mail, with a button that puts it in the journal. This is optional:
+Each drawing can also arrive in my e-mail, with a button that puts it in the journal. So do the albums that visitors recommend, because Spotify's queue only takes songs. This is optional, but without it nobody can recommend an album:
 
 1. Create an account on [Resend](https://resend.com) with the e-mail that should get the drawings. It's free for [up to 100 e-mails per day](https://resend.com/pricing).
 2. In [API keys](https://resend.com/api-keys), create one with **Sending access**, so that it can't do anything else.

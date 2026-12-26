@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/jaehnri/website-backend/internal/email"
 )
 
 const (
@@ -38,14 +40,14 @@ type Entry struct {
 type Journal struct {
 	bucket bucket
 	login  *login
-	email  *email
+	email  *email.Sender
 }
 
 func NewJournal() *Journal {
 	return &Journal{
 		bucket: newGCSBucket(),
 		login:  newLogin(),
-		email:  newEmail(),
+		email:  email.NewSender(),
 	}
 }
 
