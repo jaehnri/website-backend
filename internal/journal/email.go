@@ -43,3 +43,32 @@ func (j *Journal) emailDrawing(drawing *Drawing, picture []byte) error {
 		}},
 	})
 }
+
+// questionBody has a button that opens the writing page, unless it's a secret.
+var questionBody = template.Must(template.New("question").Parse(`
+<div style="font-family: monospace; font-size: 14px; line-height: 1.5; text-align: center">
+  <p>from {{or .Name "a friend"}}</p>
+  <p style="white-space: pre-wrap">{{.Text}}</p>
+  {{if not .IsSecret}}<p><a href="https://www.joaohenri.io/write/" style="border: 1px solid black; color: black; display: inline-block; padding: 12px 24px; text-decoration: none">answer it</a></p>{{end}}
+</div>
+`))
+
+// emailQuestion shows me a question as soon as it arrives.
+func (j *Journal) emailQuestion(question *Question) error {
+	var html strings.Builder
+	err := questionBody.Execute(&html, question)
+	if err != nil {
+		return err
+	}
+
+	name := question.Name
+	if name == "" {
+		name = "someone"
+	}
+	subject := name + " asked you something!!"
+	if question.IsSecret {
+		subject = name + " told you a secret!!"
+	}
+
+	return j.email.Send(email.Email{From: "my journal", Subject: subject, HTML: html.String()})
+}

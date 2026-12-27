@@ -21,8 +21,9 @@ type sentEmail struct {
 	} `json:"attachments"`
 }
 
-func TestDrawingEmails(t *testing.T) {
-	var emails []*sentEmail
+// receiveEmails returns a list that gets every e-mail that the journal sends.
+func receiveEmails(t *testing.T, j *Journal) *[]*sentEmail {
+	emails := &[]*sentEmail{}
 	resend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if key := r.Header.Get("Authorization"); key != "Bearer my-key" {
 			t.Errorf("got key %q", key)
@@ -31,16 +32,22 @@ func TestDrawingEmails(t *testing.T) {
 		if err := json.NewDecoder(r.Body).Decode(email); err != nil {
 			t.Error(err)
 		}
-		emails = append(emails, email)
+		*emails = append(*emails, email)
 	}))
-	defer resend.Close()
+	t.Cleanup(resend.Close)
 
-	j, _ := newTestJournal()
 	j.email = &email.Sender{Key: "my-key", Receiver: "me@gmail.com", Endpoint: resend.URL}
+	return emails
+}
+
+func TestDrawingEmails(t *testing.T) {
+	j, _ := newTestJournal()
+	received := receiveEmails(t, j)
 
 	picture := testPNG(DrawingSize, DrawingSize)
 	send(j.HandlePostDrawing, "POST", "", drawingRequest(picture, "Ana", "a cat <script>hi</script>"))
 	send(j.HandlePostDrawing, "POST", "", drawingRequest(picture, "", ""))
+	emails := *received
 	if len(emails) != 2 {
 		t.Fatalf("got %d e-mails, want 2", len(emails))
 	}
