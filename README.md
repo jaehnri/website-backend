@@ -45,7 +45,7 @@ This is optional. Without it, songs only go to the queue.
 
 ### Journal
 
-The entries are in the bucket of `GCS_BUCKET_ENV`, in `journal/entries.json`, and their pictures are in `journal/pictures/`. Only my Google accounts can write them. What visitors draw waits for my approval in `journal/drawings.json`.
+The entries are in the bucket of `GCS_BUCKET_ENV`, in `journal/entries.json`, and their pictures are in `journal/pictures/`. Only my Google accounts can write them. What visitors draw waits for my approval in `journal/drawings.json`. What they ask me waits for my answer in `journal/questions.json`.
 
 Each browser stays logged in for 30 days. Deleting `journal/sessions.json` logs me out of all of them.
 
@@ -63,7 +63,7 @@ Everything else works without this, but nobody can write.
 
 ### E-mails
 
-Each drawing can also arrive in my e-mail, with a button that puts it in the journal. So do the albums that visitors recommend, because Spotify's queue only takes songs. This is optional, but without it nobody can recommend an album:
+Each drawing and each question can also arrive in my e-mail, with a button to put it in the journal or to answer it. So do the albums that visitors recommend, because Spotify's queue only takes songs. This is optional, but without it nobody can recommend an album:
 
 1. Create an account on [Resend](https://resend.com) with the e-mail that should get the drawings. It's free for [up to 100 e-mails per day](https://resend.com/pricing).
 2. In [API keys](https://resend.com/api-keys), create one with **Sending access**, so that it can't do anything else.
