@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/jaehnri/website-backend/internal/email"
 )
 
 // sentEmail is what Resend receives.
@@ -34,7 +36,7 @@ func TestDrawingEmails(t *testing.T) {
 	defer resend.Close()
 
 	j, _ := newTestJournal()
-	j.email = &email{key: "my-key", to: "me@gmail.com", endpoint: resend.URL, client: resend.Client()}
+	j.email = &email.Sender{Key: "my-key", Receiver: "me@gmail.com", Endpoint: resend.URL}
 
 	picture := testPNG(DrawingSize, DrawingSize)
 	send(j.HandlePostDrawing, "POST", "", drawingRequest(picture, "Ana", "a cat <script>hi</script>"))
@@ -70,7 +72,7 @@ func TestDrawingWithoutEmail(t *testing.T) {
 	defer resend.Close()
 
 	j, _ := newTestJournal()
-	j.email = &email{key: "my-key", to: "me@gmail.com", endpoint: resend.URL, client: resend.Client()}
+	j.email = &email.Sender{Key: "my-key", Receiver: "me@gmail.com", Endpoint: resend.URL}
 
 	picture := testPNG(DrawingSize, DrawingSize)
 	if status, body := send(j.HandlePostDrawing, "POST", "", drawingRequest(picture, "", "")); status != 204 {

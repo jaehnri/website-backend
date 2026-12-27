@@ -164,15 +164,30 @@ func TestHandleSearch(t *testing.T) {
 				{"id":"1","name":"Sugar","artists":[{"name":"Men I Trust"},{"name":"Someone"}],"external_urls":{"spotify":"https://open.spotify.com/track/1"}},
 				{"id":"2","name":"No artist","artists":[]}]}}`},
 			200, `[{"id":"1","song":"Sugar","artist":"Men I Trust","url":"https://open.spotify.com/track/1"}]`,
-			[]string{"GET " + SearchEndpoint + "?limit=5&q=men+i+trust&type=track"},
+			[]string{"GET " + SearchEndpoint + "?limit=10&q=men+i+trust&type=track%2Calbum"},
+		},
+		"finds albums": {
+			"q=men+i+trust", answer{200, `{"tracks":{"items":[
+				{"id":"1","name":"a","artists":[{"name":"b"}]},{"id":"2","name":"a","artists":[{"name":"b"}]},
+				{"id":"3","name":"a","artists":[{"name":"b"}]},{"id":"4","name":"no room for this one","artists":[{"name":"b"}]}]},
+				"albums":{"items":[
+				{"id":"5","name":"A single","total_tracks":1,"artists":[{"name":"Men I Trust"}]},
+				{"id":"6","name":"Oncle Jazz","total_tracks":24,"artists":[{"name":"Men I Trust"}],"external_urls":{"spotify":"https://open.spotify.com/album/6"}},
+				{"id":"7","name":"No artist","total_tracks":9,"artists":[]},
+				{"id":"8","name":"Hiver","total_tracks":4,"artists":[{"name":"Men I Trust"}]},
+				{"id":"9","name":"One too many","total_tracks":10,"artists":[{"name":"Men I Trust"}]}]}}`},
+			200, `[{"id":"1","song":"a","artist":"b","url":""},{"id":"2","song":"a","artist":"b","url":""},{"id":"3","song":"a","artist":"b","url":""},` +
+				`{"id":"6","song":"Oncle Jazz","artist":"Men I Trust","url":"https://open.spotify.com/album/6","is_album":true},` +
+				`{"id":"8","song":"Hiver","artist":"Men I Trust","url":"","is_album":true}]`,
+			[]string{"GET " + SearchEndpoint + "?limit=10&q=men+i+trust&type=track%2Calbum"},
 		},
 		"finds nothing": {
-			"q=zzz", answer{200, `{"tracks":{"items":[]}}`},
-			200, "[]", []string{"GET " + SearchEndpoint + "?limit=5&q=zzz&type=track"},
+			"q=zzz", answer{200, `{"tracks":{"items":[]},"albums":{"items":[]}}`},
+			200, "[]", []string{"GET " + SearchEndpoint + "?limit=10&q=zzz&type=track%2Calbum"},
 		},
 		"Spotify fails": {
 			"q=zzz", answer{429, "{}"},
-			500, "failed to search for songs", []string{"GET " + SearchEndpoint + "?limit=5&q=zzz&type=track"},
+			500, "failed to search for songs", []string{"GET " + SearchEndpoint + "?limit=10&q=zzz&type=track%2Calbum"},
 		},
 		"no query": {
 			"q=+", answer{}, 400, "q must have between 1 and 250 characters", nil,

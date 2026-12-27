@@ -23,8 +23,8 @@ const (
 	PickLifetime = 3 * time.Hour
 )
 
-// songID matches Spotify IDs, such as 4iV5W9uYEdYUVa79Axb7Rh.
-var songID = regexp.MustCompile(`^[0-9A-Za-z]{22}$`)
+// spotifyID matches the IDs of songs and albums, such as 4iV5W9uYEdYUVa79Axb7Rh.
+var spotifyID = regexp.MustCompile(`^[0-9A-Za-z]{22}$`)
 
 type QueueRequest struct {
 	ID string `json:"id"`
@@ -49,7 +49,7 @@ func (s *SpotifyClient) HandleQueue(w http.ResponseWriter, r *http.Request) {
 
 	var req QueueRequest
 	err := json.NewDecoder(r.Body).Decode(&req)
-	if err != nil || !songID.MatchString(req.ID) {
+	if err != nil || !spotifyID.MatchString(req.ID) {
 		http.Error(w, "id must be the ID of a song", http.StatusBadRequest)
 		return
 	}

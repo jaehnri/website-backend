@@ -99,7 +99,7 @@ func (j *Journal) HandlePostDrawing(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// The drawing is safe already, so the visitor doesn't need to know if this fails
-	err = j.email.sendDrawing(drawing, req.Picture)
+	err = j.emailDrawing(drawing, req.Picture)
 	if err != nil {
 		log.Println("failed to send an e-mail with a drawing:", err)
 	}
